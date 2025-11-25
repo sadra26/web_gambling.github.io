@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zeus Slot - Full Sound FX</title>
+    <style>
+        /* --- RESET & BASE --- */
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+        body {
+            font-family: 'Arial Black', 'Segoe UI', sans-serif;
+            background: #050505; color: #fff; margin: 0;
+            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            height: 60px; background: linear-gradient(90deg, #1a0b2e 0%, #2d1b4e 100%);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 15px; border-bottom: 2px solid #ffd700; z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.7);
+        }
+        .logo { font-size: 22px; font-weight: 900; color: #ffd700; font-style: italic; text-shadow: 0 0 5px #ff0000; }
+        
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        
+        /* Tombol Sound */
+        .btn-sound {
+            background: rgba(0,0,0,0.3); border: 1px solid #ffd700; color: #ffd700;
+            width: 35px; height: 35px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; cursor: pointer; font-size: 16px;
+        }
+
+        .btn-deposit {
+            background: linear-gradient(to bottom, #00bfff, #007acc);
+            color: white; padding: 8px 15px; border: 2px solid #fff;
+            border-radius: 50px; font-weight: bold; font-size: 12px;
+            cursor: pointer; box-shadow: 0 0 10px #00bfff; animation: pulseBtn 1.5s infinite;
+        }
+
+        /* --- GAME AREA --- */
+        .game-container {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background-image: url('https://images.unsplash.com/photo-1535868463750-c78d9543614f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover; background-position: center; position: relative;
+        }
+        .game-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); }
+
+        .slot-wrapper {
+            position: relative; z-index: 10;
+            background: rgba(40, 20, 60, 0.95);
+            border: 3px solid #c0c0c0; border-radius: 15px; padding: 15px;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(3, 90px); grid-template-rows: repeat(3, 90px);
+            gap: 6px; background: #000; padding: 6px; border-radius: 8px;
+        }
+
+        .cell {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #2a2a2a 0%, #111 100%);
+            border: 1px solid #444; display: flex; align-items: center; justify-content: center;
+            font-size: 45px; border-radius: 6px;
+        }
+        .cell.win { background: #5e4b18; border: 2px solid #ffd700; animation: winnerPulse 0.5s infinite; }
+        .blur { filter: blur(4px); color: transparent; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+
+        /* --- BIG WIN MODAL --- */
+        .win-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 3000; align-items: center; justify-content: center; flex-direction: column;
+            background: rgba(0,0,0,0.9); overflow: hidden;
+        }
+        .rays {
+            position: absolute; width: 200vw; height: 200vw;
+            background: repeating-conic-gradient(from 0deg, rgba(255, 215, 0, 0.2) 0deg 10deg, transparent 10deg 20deg);
+            animation: rotateRays 10s linear infinite; z-index: -1;
+        }
+        .win-title {
+            font-size: 60px; font-weight: 900; text-transform: uppercase;
+            color: #ffd700; text-shadow: 0 0 20px #ff0000, 0 0 40px orange;
+            margin: 0; animation: popIn 0.5s forwards;
+        }
+        .win-amount { font-size: 50px; color: #fff; font-weight: bold; margin-top: 20px; text-shadow: 2px 2px 0 #000; }
+        .win-modal.super .rays { background: repeating-conic-gradient(from 0deg, rgba(255, 0, 0, 0.3) 0deg 10deg, transparent 10deg 20deg); }
+        .win-modal.super .win-title { color: #ff0000; text-shadow: 0 0 20px #ffd700; }
+
+        /* --- DEPOSIT MODAL --- */
+        .modal-backdrop {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 2000;
+            align-items: center; justify-content: center; backdrop-filter: blur(8px);
+        }
+        .deposit-box {
+            width: 90%; max-width: 400px; background: #151515; border: 1px solid #444;
+            border-radius: 15px; padding: 20px; color: white;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+        .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .pay-card {
+            padding: 12px; border-radius: 8px; text-align: center; cursor: pointer;
+            border: 2px solid #333; background: #222; font-size: 14px; font-weight: bold;
+        }
+        .pay-card.selected { background: #333; border-color: #ffd700; }
+        .pay-dana { color: #118eea; } .pay-gopay { color: #00a5cf; } .pay-ovo { color: #9c27b0; } .pay-bank { color: #fff; }
+        
+        .deposit-input { width: 100%; background: #000; border: 1px solid #444; color: #fff; padding: 15px; border-radius: 8px; font-size: 18px; margin-bottom: 10px; }
+        .btn-confirm { width: 100%; background: #ffd700; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; color: #000; }
+
+        /* --- CONTROL BAR --- */
+        .control-bar {
+            height: 85px; background: #111; border-top: 2px solid #333;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 10px; z-index: 100;
+        }
+        .info-group { display: flex; flex-direction: column; justify-content: center; }
+        .info-label { font-size: 10px; color: #888; margin-bottom: 2px; }
+        .info-value { font-size: 16px; font-weight: bold; color: #fff; }
+        .spin-controls { display: flex; align-items: center; gap: 10px; }
+        .spin-btn {
+            width: 65px; height: 65px; border-radius: 50%; background: transparent; border: 4px solid #444;
+            color: #fff; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .spin-btn.active { border-color: #ffd700; box-shadow: 0 0 15px #ffd700; background: radial-gradient(circle, #444, #000); }
+        .toggles { display: flex; flex-direction: column; gap: 3px; }
+        .toggle-btn { background: #333; border: 1px solid #555; color: #aaa; padding: 4px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; width: 70px; text-align: center;}
+        .toggle-btn.on { background: #ffd700; color: #000; font-weight: bold; border-color: #ffd700; }
+
+        /* Animation Keyframes */
+        @keyframes rotateRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes winnerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        @keyframes pulseBtn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .grid { grid-template-columns: repeat(3, 75px); grid-template-rows: repeat(3, 75px); }
+            .spin-btn { width: 55px; height: 55px; font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">⚡ ZEUS88</div>
+        <div class="nav-right">
+            <!-- Sound Toggle Button -->
+            <button class="btn-sound" id="soundBtn" onclick="toggleSound()">🔊</button>
+            <button class="btn-deposit" onclick="openDepositModal()">+ DEPOSIT</button>
+        </div>
+    </nav>
+
+    <!-- GAME AREA -->
+    <div class="game-container">
+        <div class="game-overlay"></div>
+        <div class="slot-wrapper">
+            <div class="grid" id="grid"></div>
+        </div>
+    </div>
+
+    <!-- CELEBRATION MODAL -->
+    <div id="celebrationModal" class="win-modal" onclick="closeCelebration()">
+        <div class="rays"></div>
+        <h1 class="win-title" id="celebrationTitle">BIG WIN</h1>
+        <div class="win-amount" id="celebrationAmount">0</div>
+        <div style="color:#aaa; margin-top:20px; animation: pulseBtn 1s infinite">Ketuk layar untuk lanjut</div>
+    </div>
+
+    <!-- DEPOSIT MODAL -->
+    <div class="modal-backdrop" id="depositModal">
+        <div class="deposit-box">
+            <h3 style="margin-top:0; color:#ffd700">METODE DEPOSIT</h3>
+            <div class="payment-grid">
+                <div class="pay-card pay-dana" onclick="selectPayment(this, 'DANA')">DANA</div>
+                <div class="pay-card pay-gopay" onclick="selectPayment(this, 'GOPAY')">GOPAY</div>
+                <div class="pay-card pay-ovo" onclick="selectPayment(this, 'OVO')">OVO</div>
+                <div class="pay-card pay-bank" onclick="selectPayment(this, 'BANK')">BANK TF</div>
+            </div>
+            <input type="number" id="depositInput" class="deposit-input" placeholder="Min Rp 10.000">
+            <button class="btn-confirm" id="confirmDepositBtn" onclick="processDeposit()">KONFIRMASI</button>
+            <button onclick="closeDepositModal()" style="width:100%; background:none; border:none; color:#888; margin-top:10px; cursor:pointer">Batal</button>
+        </div>
+    </div>
+
+    <!-- CONTROL BAR -->
+    <div class="control-bar">
+        <div class="info-group">
+            <span class="info-label">SALDO</span>
+            <span class="info-value" id="balanceDisplay">0</span>
+        </div>
+        <div class="info-group" style="text-align:center">
+            <span class="info-label">MENANG</span>
+            <span class="info-value" style="color:#ffd700" id="winDisplay">0</span>
+        </div>
+        <div class="spin-controls">
+            <div class="toggles">
+                <button class="toggle-btn" id="btnTurbo" onclick="toggleTurbo()">TURBO</button>
+                <button class="toggle-btn" id="btnAuto" onclick="toggleAuto()">AUTO</button>
+            </div>
+            <div class="info-group" style="margin-right:5px;">
+                <span class="info-label">BET</span>
+                <div style="display:flex; align-items:center; gap:5px;">
+                    <button onclick="changeBet(-200)" style="background:#333;border:none;color:#fff;">-</button>
+                    <span class="info-value" id="betDisplay">200</span>
+                    <button onclick="changeBet(200)" style="background:#333;border:none;color:#fff;">+</button>
+                </div>
+            </div>
+            <button class="spin-btn active" id="spinBtn" onclick="spin()">⟳</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- SOUND ENGINE (WEB AUDIO API) --- */
+        // Generator suara tanpa file mp3 agar ringan
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            btn.innerText = soundEnabled ? "🔊" : "🔇";
+            btn.style.opacity = soundEnabled ? "1" : "0.5";
+        }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!soundEnabled) return;
+            // Jika audioCtx belum ada, coba inisialisasi (boleh gagal jika tanpa gesture)
+            if (!audioCtx) {
+                try { initAudio(); } catch(e) { return; }
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type; // sine, square, sawtooth, triangle
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // SFX Collections
+        const SFX = {
+            spinTick: () => playTone(800 + Math.random()*200, 'triangle', 0.05, 0.05), // Suara tik tik tik
+            stopReel: () => playTone(150, 'square', 0.1, 0.1), // Suara 'deg' berhenti
+            winSmall: () => {
+                // Chord C Major Arpeggio
+                setTimeout(() => playTone(523.25, 'sine', 0.3, 0.1), 0);
+                setTimeout(() => playTone(659.25, 'sine', 0.3, 0.1), 100);
+                setTimeout(() => playTone(783.99, 'sine', 0.6, 0.1), 200);
+            },
+            bigWin: () => {
+                // Fanfare Effect
+                for(let i=0; i<10; i++) {
+                    setTimeout(() => playTone(400 + (i*50), 'sawtooth', 0.2, 0.1), i * 100);
+                }
+            }
+        };
+
+        /* --- GAME CONFIG --- */
+        const symbols = ["👑", "⚡", "💍", "🍷", "⏳", "💎", "🔷", "🟢"];
+        let state = { balance: 5000, bet: 200, isSpinning: false, turbo: false, auto: false, autoInterval: null };
+        let selectedMethod = null;
+        
+        const grid = document.getElementById('grid');
+        const cells = [];
+        
+        // Init Grid
+        for(let i=0; i<9; i++) {
+            let div = document.createElement('div'); div.className = 'cell';
+            div.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+            grid.appendChild(div); cells.push(div);
+        }
+
+        function updateUI() {
+            document.getElementById('balanceDisplay').innerText = state.balance.toLocaleString('id-ID');
+            document.getElementById('betDisplay').innerText = state.bet.toLocaleString('id-ID');
+        }
+        // Tampilkan UI awal saat dokumen siap
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUI();
+        });
+        // Unlock AudioContext pada interaksi pertama (beberapa browser blok audio sebelum gesture)
+        document.addEventListener('click', () => {
+            try { initAudio(); } catch(e){ /* ignore */ }
+        }, { once: true });
+
+        /* --- DEPOSIT --- */
+        function openDepositModal() {
+            if(state.auto) toggleAuto();
+            document.getElementById('depositModal').style.display = 'flex';
+            document.querySelectorAll('.pay-card').forEach(el => el.classList.remove('selected'));
+            document.getElementById('depositInput').value = "";
+            selectedMethod = null;
+        }
+        function closeDepositModal() { document.getElementById('depositModal').style.display = 'none'; }
+        function selectPayment(el, m) {
+            document.querySelectorAll('.pay-card').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected'); selectedMethod = m;
+        }
+        function processDeposit() {
+            const amt = parseInt(document.getElementById('depositInput').value);
+            const btn = document.getElementById('confirmDepositBtn');
+            if(!selectedMethod || !amt || amt < 10000) { alert("Data belum lengkap/salah"); return; }
+            
+            btn.disabled = true; btn.innerText = "PROSES...";
+            setTimeout(() => {
+                state.balance += amt; updateUI();
+                alert("Deposit Berhasil!");
+                btn.disabled = false; btn.innerText = "KONFIRMASI";
+                closeDepositModal();
+            }, 1000);
+        }
+
+        /* --- LOGIC --- */
+        function changeBet(val) { if(!state.isSpinning && state.bet+val >= 200) { state.bet+=val; updateUI(); } }
+        function toggleTurbo() { state.turbo = !state.turbo; document.getElementById('btnTurbo').classList.toggle('on', state.turbo); }
+        function toggleAuto() { 
+            state.auto = !state.auto; document.getElementById('btnAuto').classList.toggle('on', state.auto);
+            if(state.auto) runAuto(); else clearTimeout(state.autoInterval);
+        }
+        // Pastikan kita juga reset intervalId saat mematikan auto
+        function stopAuto() {
+            if (state.autoInterval) { clearTimeout(state.autoInterval); state.autoInterval = null; }
+            state.auto = false;
+            document.getElementById('btnAuto').classList.remove('on');
+        }
+
+        function runAuto() {
+            if(!state.auto) return;
+            if(state.balance < state.bet) { toggleAuto(); openDepositModal(); return; }
+            spin();
+        }
+
+        function spin() {
+            if(state.isSpinning) return;
+            initAudio(); // Aktifkan audio context
+            
+            if(state.balance < state.bet) { 
+                if(state.auto) toggleAuto(); openDepositModal(); return; 
+            }
+
+            state.balance -= state.bet; updateUI();
+            document.getElementById('winDisplay').innerText = "0";
+            state.isSpinning = true;
+
+            cells.forEach(c => { c.classList.remove('win'); c.classList.add('blur'); });
+
+            // SPIN ANIMATION & SOUND
+            let counter = 0;
+            const interval = setInterval(() => {
+                cells.forEach(c => c.innerText = symbols[Math.floor(Math.random()*symbols.length)]);
+                // Play Sound Tick setiap update
+                if(counter % 2 === 0) SFX.spinTick(); 
+                counter++;
+            }, 50);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                finalizeResult();
+            }, state.turbo ? 300 : 1000);
+        }
+
+        function finalizeResult() {
+            SFX.stopReel(); // Sound berhenti
+            cells.forEach(c => c.classList.remove('blur'));
+            
+            let resultSymbols = [];
+            cells.forEach(c => {
+                let r = Math.random();
+                let sym = r < 0.15 ? (r < 0.07 ? "👑" : "⚡") : symbols[Math.floor(Math.random()*symbols.length)];
+                c.innerText = sym; resultSymbols.push(sym);
+            });
+            checkWin(resultSymbols); state.isSpinning = false;
+            
+            if(state.auto && document.getElementById('celebrationModal').style.display !== 'flex') {
+                state.autoInterval = setTimeout(runAuto, 1000);
+            }
+        }
+
+        function checkWin(results) {
+            let counts = {}; results.forEach(x => counts[x] = (counts[x] || 0) + 1);
+            let winTotal = 0; let winIndices = [];
+
+            for(let [sym, qty] of Object.entries(counts)) {
+                if(qty >= 4) {
+                    let val = sym === "👑" ? 50 : (sym === "⚡" ? 20 : 2);
+                    winTotal += (state.bet * val * (qty-3));
+                    results.forEach((s, i) => { if(s === sym) winIndices.push(i); });
+                }
+            }
+
+            if(winTotal > 0) {
+                state.balance += winTotal; updateUI();
+                winIndices.forEach(i => cells[i].classList.add('win'));
+                triggerCelebration(winTotal);
+            }
+        }
+
+        function triggerCelebration(amount) {
+            const multi = amount / state.bet;
+            const modal = document.getElementById('celebrationModal');
+ 
+             if(multi >= 10) {
+                 if(state.auto) stopAuto();
+                 SFX.bigWin(); // Sound Menang Besar
+                 modal.style.display = 'flex';
+                 modal.className = multi >= 50 ? "win-modal super" : "win-modal";
+                 document.getElementById('celebrationTitle').innerText = multi >= 50 ? "SUPER WIN" : "BIG WIN";
+                 
+                 let curr = 0; let step = amount/50;
+                 let t = setInterval(() => {
+                     curr += step; if(curr >= amount) { curr = amount; clearInterval(t); }
+                     document.getElementById('celebrationAmount').innerText = "Rp " + Math.floor(curr).toLocaleString('id-ID');
+                 }, 20);
+             } else {
+                 SFX.winSmall(); // Sound Menang Kecil
+                 document.getElementById('winDisplay').innerText = amount.toLocaleString('id-ID');
+             }
+         }
+
+        function closeCelebration() {
+            document.getElementById('celebrationModal').style.display = 'none';
+            if(state.auto) runAuto();
+        }
+    </script>
+</body>
+</html>
